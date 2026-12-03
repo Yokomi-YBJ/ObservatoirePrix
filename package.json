@@ -1,0 +1,31 @@
+{
+  "name": "observatoire-prix",
+  "version": "1.0.0",
+  "description": "P24 — ObservatoirePrix — Suivi des prix sur les marchés vivriers du Grand Nord",
+  "private": true,
+  "scripts": {
+    "seed": "node data/seed.js",
+    "demo": "./scripts/demo.sh",
+    "panne": "./scripts/panne.sh",
+    "test": "jest --runInBand",
+    "dev:api": "cd src/backend && npm run dev",
+    "dev:frontend": "cd src/frontend && npm run dev"
+  },
+  "keywords": [
+    "cassandra",
+    "mongodb",
+    "nosql",
+    "ift533",
+    "observatoire-prix"
+  ],
+  "author": "Binôme IFT533 — Université de Ngaoundéré",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "cassandra-driver": "^4.10.0",
+    "dotenv": "^16.6.1",
+    "mongodb": "^6.22.0"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}

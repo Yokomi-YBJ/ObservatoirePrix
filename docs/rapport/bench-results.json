@@ -1,0 +1,75 @@
+{
+  "timestamp": "2026-12-01T11:16:02.635Z",
+  "q1_latency": {
+    "count": 30,
+    "min_ms": 34.42,
+    "avg_ms": 91.19,
+    "p50_ms": 88.91,
+    "p95_ms": 154.82,
+    "max_ms": 157.55
+  },
+  "q2_latency": {
+    "count": 30,
+    "min_ms": 18.86,
+    "avg_ms": 26.07,
+    "p50_ms": 25.39,
+    "p95_ms": 35.65,
+    "max_ms": 41.2
+  },
+  "batch_vs_simple": {
+    "simple": {
+      "count": 25,
+      "min_ms": 8.75,
+      "avg_ms": 19.79,
+      "p50_ms": 16.38,
+      "p95_ms": 26.21,
+      "max_ms": 112.9
+    },
+    "logged_batch": {
+      "count": 25,
+      "min_ms": 21.97,
+      "avg_ms": 32.34,
+      "p50_ms": 29.67,
+      "p95_ms": 57.76,
+      "max_ms": 71.83
+    },
+    "overhead_pct": 63.4
+  },
+  "concurrence_e5": {
+    "status_1": 201,
+    "status_2": 201,
+    "count_releves_par_marche": 1,
+    "count_releves_par_date": 1,
+    "idempotent_ok": true
+  },
+  "tracing_e8": {
+    "q1_avant_prepare": {
+      "trace_id": "96ce7fd0-ed78-11f1-b567-c1e0d6021f48",
+      "coordinator": "172.18.0.4",
+      "duration_us": 209008,
+      "duration_ms": 209.01,
+      "events_count": 37
+    },
+    "q1_apres_prepare": {
+      "trace_id": "97026110-ed78-11f1-8d9f-d53fa323b491",
+      "coordinator": "172.18.0.6",
+      "duration_us": 175768,
+      "duration_ms": 175.77,
+      "events_count": 35
+    },
+    "q2_avant_prepare": {
+      "trace_id": "972419e0-ed78-11f1-a6af-a7468bdce325",
+      "coordinator": "172.18.0.2",
+      "duration_us": 152597,
+      "duration_ms": 152.6,
+      "events_count": 36
+    },
+    "q2_apres_prepare": {
+      "trace_id": "974361b0-ed78-11f1-a6af-a7468bdce325",
+      "coordinator": "172.18.0.2",
+      "duration_us": 132239,
+      "duration_ms": 132.24,
+      "events_count": 21
+    }
+  }
+}

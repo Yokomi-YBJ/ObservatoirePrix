@@ -1,0 +1,17 @@
+{
+  "name": "observatoire-prix-api",
+  "version": "1.0.0",
+  "description": "API REST P24 ObservatoirePrix (Express 5 + Cassandra 5 + MongoDB 8)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "cassandra-driver": "^4.7.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "mongodb": "^6.12.0"
+  }
+}

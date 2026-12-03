@@ -1,0 +1,151 @@
+services:
+  cassandra1:
+    image: cassandra:5.0
+    container_name: observatoire-cassandra1
+    hostname: cassandra1
+    mem_limit: 950m
+    environment:
+      - CASSANDRA_CLUSTER_NAME=ObservatoirePrix
+      - CASSANDRA_SEEDS=cassandra1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - CASSANDRA_DC=dc1
+      - CASSANDRA_RACK=rack1
+      - CASSANDRA_NUM_TOKENS=16
+      - MAX_HEAP_SIZE=512M
+      - HEAP_NEWSIZE=128M
+      - CASSANDRA_AUTHENTICATOR=PasswordAuthenticator
+      - CASSANDRA_AUTHORIZER=CassandraAuthorizer
+    ports:
+      - "9042:9042"
+    volumes:
+      - cassandra1_data:/var/lib/cassandra
+    networks:
+      - observatoire
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -u cassandra -p cassandra -e 'DESCRIBE KEYSPACES' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  cassandra2:
+    image: cassandra:5.0
+    container_name: observatoire-cassandra2
+    hostname: cassandra2
+    mem_limit: 950m
+    depends_on:
+      cassandra1:
+        condition: service_healthy
+    environment:
+      - CASSANDRA_CLUSTER_NAME=ObservatoirePrix
+      - CASSANDRA_SEEDS=cassandra1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - CASSANDRA_DC=dc1
+      - CASSANDRA_RACK=rack2
+      - CASSANDRA_NUM_TOKENS=16
+      - MAX_HEAP_SIZE=512M
+      - HEAP_NEWSIZE=128M
+      - CASSANDRA_AUTHENTICATOR=PasswordAuthenticator
+      - CASSANDRA_AUTHORIZER=CassandraAuthorizer
+    volumes:
+      - cassandra2_data:/var/lib/cassandra
+    networks:
+      - observatoire
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -u cassandra -p cassandra -e 'DESCRIBE KEYSPACES' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  cassandra3:
+    image: cassandra:5.0
+    container_name: observatoire-cassandra3
+    hostname: cassandra3
+    mem_limit: 950m
+    depends_on:
+      cassandra2:
+        condition: service_healthy
+    environment:
+      - CASSANDRA_CLUSTER_NAME=ObservatoirePrix
+      - CASSANDRA_SEEDS=cassandra1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - CASSANDRA_DC=dc1
+      - CASSANDRA_RACK=rack3
+      - CASSANDRA_NUM_TOKENS=16
+      - MAX_HEAP_SIZE=512M
+      - HEAP_NEWSIZE=128M
+      - CASSANDRA_AUTHENTICATOR=PasswordAuthenticator
+      - CASSANDRA_AUTHORIZER=CassandraAuthorizer
+    volumes:
+      - cassandra3_data:/var/lib/cassandra
+    networks:
+      - observatoire
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -u cassandra -p cassandra -e 'DESCRIBE KEYSPACES' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  mongodb:
+    image: mongo:4.4
+    container_name: observatoire-mongodb
+    mem_limit: 750m
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.5"]
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER:-admin}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD:-observatoire2026}
+      - MONGO_INITDB_DATABASE=observatoire
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - observatoire
+    healthcheck:
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  api:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile
+    container_name: observatoire-api
+    mem_limit: 400m
+    depends_on:
+      cassandra1:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - CASSANDRA_CONTACT_POINTS=cassandra1,cassandra2,cassandra3
+      - CASSANDRA_LOCAL_DC=dc1
+      - CASSANDRA_KEYSPACE=observatoire
+      - CASSANDRA_USER=${CASSANDRA_USER:-cassandra}
+      - CASSANDRA_PASSWORD=${CASSANDRA_PASSWORD:-cassandra}
+      - MONGO_URI=mongodb://${MONGO_USER:-admin}:${MONGO_PASSWORD:-observatoire2026}@mongodb:27017/observatoire?authSource=admin
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./src/backend:/app
+      - /app/node_modules
+    networks:
+      - observatoire
+    restart: unless-stopped
+
+volumes:
+  cassandra1_data:
+  cassandra2_data:
+  cassandra3_data:
+  mongodb_data:
+
+networks:
+  observatoire:
+    driver: bridge
