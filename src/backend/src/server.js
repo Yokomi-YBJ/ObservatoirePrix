@@ -1,6 +1,7 @@
 require('dotenv').config({ path: '../../.env' });
 const app = require('./app');
 const { initSchemas, closeConnections } = require('./config/db');
+const { lancerJobPeriodique } = require('./services/previsionService');
 
 const PORT = Number.parseInt(process.env.PORT || '3000', 10);
 
@@ -21,11 +22,14 @@ async function startWithRetry(maxRetries = 15, delayMs = 4000) {
     }
   }
 
+  const stopPrevisionJob = lancerJobPeriodique();
+
   const server = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[API] Serveur ObservatoirePrix prêt sur http://localhost:${PORT}`);
+    console.log(`[API] Serveur ObservatoirePrix v2.0 prêt sur http://localhost:${PORT}`);
   });
 
   process.on('SIGTERM', async () => {
+    stopPrevisionJob();
     server.close();
     await closeConnections();
     process.exit(0);

@@ -5,6 +5,7 @@ const {
   getMongoDb,
   resolveConsistency
 } = require('../config/db');
+const { planifierRecalculAsync } = require('../services/previsionService');
 
 const router = express.Router();
 
@@ -102,10 +103,14 @@ router.post('/', async (req, res) => {
   const latencyMs = Number(process.hrtime.bigint() - start) / 1e6;
   cachedSemaines = null;
 
+  // v2 (F2) : actualisation asynchrone non bloquante de la prévision du couple concerné
+  const previsionPlanifiee = planifierRecalculAsync(produit_id, marche_id);
+
   res.status(201).json({
     status: 'ok',
     consistency: String(consistencyLevelName).toUpperCase(),
     latency_ms: Number(latencyMs.toFixed(2)),
+    prevision_recalcul_planifie: previsionPlanifiee,
     releve: {
       produit_id,
       marche_id,

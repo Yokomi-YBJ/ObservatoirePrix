@@ -59,6 +59,14 @@ Q5_RES=$(curl -sf -X POST "${API_URL}/api/v1/rapports/mensuel" \
   -d '{"annee":2026,"mois":10}')
 echo "${Q5_RES:0:400}..."
 
+echo "-> v2 (F1/F3) : Prévision évolutive à 104 semaines pour PRD-001 / MRC-001"
+PREV_RES=$(curl -sf "${API_URL}/api/v1/previsions/PRD-001/MRC-001")
+echo "${PREV_RES:0:400}..."
+
+echo "-> v2 (F6) : Statut du module de prévision"
+curl -sf "${API_URL}/api/v1/previsions/status"
+echo ""
+
 echo ""
 echo "[5/6] Benchmark latences p50/p95, coût LOGGED BATCH, concurrence E5 et TRACING E8..."
 node scripts/bench.js --save

@@ -43,8 +43,8 @@ export default function Dashboard({
           <p>Enregistrer le prix constaté sur un marché pour une semaine de collecte.</p>
         </button>
         <button type="button" className="quick-card" onClick={() => onNavigate('q1')}>
-          <h3>Évolution des prix</h3>
-          <p>Visualiser la tendance hebdomadaire d’un produit sur un marché donné.</p>
+          <h3>Évolution &amp; prévisions</h3>
+          <p>Tendances, prix de la semaine sur les marchés et prévisions du mois (jusqu’à 2 ans).</p>
         </button>
         <button type="button" className="quick-card" onClick={() => onNavigate('q2')}>
           <h3>Comparer les marchés</h3>

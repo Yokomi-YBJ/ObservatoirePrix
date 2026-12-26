@@ -105,6 +105,8 @@ async function initSchemas() {
   await mongoDb.collection('marches').createIndex({ region: 1, actif: 1 });
   await mongoDb.collection('produits').createIndex({ categorie: 1 });
   await mongoDb.collection('rapports_mensuels').createIndex({ annee: 1, mois: 1 }, { unique: true });
+  await mongoDb.collection('previsions').createIndex({ produit_id: 1, marche_id: 1 }, { unique: true });
+  await mongoDb.collection('previsions').createIndex({ date_calcul: 1 });
 }
 
 function getMongoDb() {
