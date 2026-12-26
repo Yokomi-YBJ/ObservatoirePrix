@@ -76,3 +76,47 @@ db.createCollection('rapports_mensuels', {
 });
 // Unicité d'un rapport par couple (annee, mois) pour rendre la génération idempotente
 db.rapports_mensuels.createIndex({ annee: 1, mois: 1 }, { unique: true });
+
+// 5. Collection : previsions (v2 — Prévisions évolutives à 104 semaines)
+db.createCollection('previsions', {
+  validator: {
+    $jsonSchema: {
+      bsonType: 'object',
+      required: [
+        'produit_id',
+        'marche_id',
+        'horizon_semaines',
+        'date_calcul',
+        'points_historique_utilises',
+        'methode',
+        'serie'
+      ],
+      properties: {
+        produit_id: { bsonType: 'string', description: 'Identifiant métier ex: PRD-001' },
+        marche_id: { bsonType: 'string', description: 'Identifiant métier ex: MRC-001' },
+        horizon_semaines: { bsonType: 'int', minimum: 1 },
+        date_calcul: { bsonType: 'date' },
+        points_historique_utilises: { bsonType: 'int', minimum: 1 },
+        methode: { bsonType: 'string' },
+        serie: {
+          bsonType: 'array',
+          items: {
+            bsonType: 'object',
+            required: ['semaine', 'date', 'prix_estime', 'intervalle_bas', 'intervalle_haut'],
+            properties: {
+              semaine: { bsonType: 'string' },
+              date: { bsonType: 'string' },
+              prix_estime: { bsonType: ['double', 'int'] },
+              intervalle_bas: { bsonType: ['double', 'int'] },
+              intervalle_haut: { bsonType: ['double', 'int'] }
+            }
+          }
+        },
+        metadonnees: { bsonType: 'object' }
+      }
+    }
+  }
+});
+// Index unique pour garantir une seule prévision à jour par couple (produit_id, marche_id)
+db.previsions.createIndex({ produit_id: 1, marche_id: 1 }, { unique: true });
+db.previsions.createIndex({ date_calcul: 1 });

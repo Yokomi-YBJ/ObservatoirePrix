@@ -113,6 +113,7 @@ Deux tables stockent **la même information** sous deux clés de partition diff�
 | `produits`          | Référentiel                                |
 | `enqueteurs`        | Référentiel + traçabilité                  |
 | `rapports_mensuels` | Rapports agrégés (F3 / Q5)                 |
+| `previsions`        | Prévisions évolutives à 104 semaines (v2)  |
 
 ---
 
@@ -127,9 +128,24 @@ Deux tables stockent **la même information** sous deux clés de partition diff�
 | GET     | `/api/v1/releves/manquants`       | Q4 — relevés manquants d’une semaine |
 | POST    | `/api/v1/rapports/mensuel`        | Générer + stocker le rapport mensuel |
 | GET     | `/api/v1/rapports/:annee/:mois`   | Consulter un rapport                 |
+| GET     | `/api/v1/previsions/:produit_id/:marche_id` | v2 — Historique + prévisions à 104 semaines (`horizon`, `force`, `format=csv`) |
+| POST    | `/api/v1/previsions/recalcul`     | v2 — Recalcul manuel ou batch (`produit_id`, `marche_id`, `all`) |
+| GET     | `/api/v1/previsions/status`       | v2 — Monitoring des prévisions et recalculs asynchrones |
 | GET     | `/api/v1/marches` / `/produits`   | Référentiel                          |
 
-La spécification OpenAPI 3.0.3 est exposée directement sur `GET /api/v1/docs`.
+La spécification OpenAPI 3.0.3 (v2.0.0) est exposée directement sur `GET /api/v1/docs`.
+
+---
+
+## Module de prévision évolutive (v2.0)
+
+La version 2.0 ajoute un service isolé (`src/backend/src/services/previsionService.js`) permettant :
+- le calcul de prévisions sur **104 semaines (2 ans)** par régression linéaire + composante saisonnière basique (activée dès 2 ans d’historique) ;
+- le stockage et le cache dans la collection MongoDB `previsions` (index unique `(produit_id, marche_id)`) ;
+- l’**actualisation asynchrone automatique** après chaque `POST /api/v1/releves` ainsi qu’un job périodique pour les prévisions périmées (> 7 jours) ;
+- la visualisation sur le frontend (courbe continue historique + courbe en pointillés prévision + intervalle de confiance 95 % affichable/masquable + badge de tendance + export CSV/JSON).
+
+Documentation détaillée : [`docs/modele/prevision-v2.md`](docs/modele/prevision-v2.md).
 
 ---
 
